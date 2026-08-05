@@ -1,5 +1,19 @@
 [
     {
+        "id": 28,
+        "title": "Queen Sack",
+        "date": "August 05, 2026",
+        "content": "Time: 8:49 AM\nLocation: Binuni, Lanao del Norte\nWeather: Sunny \nLogs: Just finished ATLAS Open Data meeting last night, on to the next projects",
+        "image_url": "images/chess-queen-sack.png"
+    },
+    {
+        "id": 27,
+        "title": "Rook Sack",
+        "date": "August 05, 2026",
+        "content": "Time: 6:40 PM\nLocation: Binuni, Lanao del Norte\nWeather: A hot and humid\nLogs: My eyes hurts",
+        "image_url": "images/chess-rook-sack.png"
+    },
+    {
         "id": 26,
         "title": "Queen Sack",
         "date": "July 14, 2026",
