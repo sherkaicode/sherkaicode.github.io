@@ -1,21 +1,28 @@
 [
     {
+        "id": 29,
+        "title": "Knight Sac",
+        "date": "August 07, 2026",
+        "content": "Location: Binuni Bacolod, Lanao del Norte\nTime: 10:55 AM\nWeather: Rainy\nMood: Good\nLog: Still waiting on some signs",
+        "image_url": "images/chess-knight-sac.png"
+    },
+    {
         "id": 28,
-        "title": "Queen Sack",
+        "title": "Queen Sac",
         "date": "August 05, 2026",
         "content": "Time: 8:49 AM\nLocation: Binuni, Lanao del Norte\nWeather: Sunny \nLogs: Just finished ATLAS Open Data meeting last night, on to the next projects",
         "image_url": "images/chess-queen-sack.png"
     },
     {
         "id": 27,
-        "title": "Rook Sack",
+        "title": "Rook Sac",
         "date": "August 05, 2026",
         "content": "Time: 6:40 PM\nLocation: Binuni, Lanao del Norte\nWeather: A hot and humid\nLogs: My eyes hurts",
         "image_url": "images/chess-rook-sack.png"
     },
     {
         "id": 26,
-        "title": "Queen Sack",
+        "title": "Queen Sac",
         "date": "July 14, 2026",
         "content": "Time: 7:00 AM\nLocation: Krus na Ligas\nWeather: Rainy\nTemperature: a bit cold",
         "image_url": "images/chess-queen-sack.png"
@@ -99,7 +106,7 @@
     },
     {
         "id": 14,
-        "title": "Queen Sack",
+        "title": "Queen Sac",
         "date": "March 24, 2026",
         "content": "2 brilliant moves in one day. Let's goo",
         "image_url": "images/chess-queen-sack.png"
