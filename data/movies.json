@@ -89,5 +89,12 @@
     "rating": 4,
     "cover_url": "images/movies/ant-man-2015.webp",
     "description": "The bestfriend of Ant-man was funny"
+  },
+  {
+    "title": "Captain America: Civil War",
+    "genre": "Action",
+    "rating": 5,
+    "cover_url": "images/movies/captain-america-civil-war-2016.webp",
+    "description": "Amazing concept. It shows that this is not just a superhero movie but also that it is happening in Earth. For this one, I side with Iron Man."
   }
 ]
