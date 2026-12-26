@@ -26,5 +26,12 @@
     "rating": 5,
     "cover_url": "images/movies/iron-man-2-2010.webp",
     "description": "Still amazing. I really love the character development of Iron Man (realizing that his arc reactor was not special at all)."
+  },
+  {
+    "title": "Thor",
+    "genre": "Fantasy",
+    "rating": 4,
+    "cover_url": "images/movies/thor-2011.webp",
+    "description": "I love how backstories and how the character is shaped makes sense as you watch the movie"
   }
 ]
