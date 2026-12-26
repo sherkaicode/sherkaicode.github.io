@@ -110,5 +110,12 @@
     "rating": 4,
     "cover_url": "images/movies/guardians-of-the-galaxy-vol-2-2017.webp",
     "description": "Still funny af. I just don't get why only Earthlings are compatible with Ego"
+  },
+  {
+    "title": "Spider-Man: Homecoming",
+    "genre": "Action",
+    "rating": 5,
+    "cover_url": "images/movies/spider-man-homecoming-2017.webp",
+    "description": "It is really nice that this movie shows the effects of the alien invasion to the community"
   }
 ]
