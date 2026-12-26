@@ -166,5 +166,13 @@
     "rating": 5,
     "cover_url": "images/movies/spider-man-far-from-home-2019.webp",
     "description": "The same for the previous Spiderman movie. It shows the civilian side effects of these superhero stuff."
+  },
+  {
+    "title": "WandaVision",
+    "type": "Series",
+    "genre": "Fantasy",
+    "rating": 4,
+    "cover_url": "images/movies/wandavision-2021.webp",
+    "description": "Wanda has that much power but still did it the wrong way."
   }
 ]
