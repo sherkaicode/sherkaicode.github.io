@@ -138,5 +138,12 @@
     "rating": 5,
     "cover_url": "images/movies/avengers-infinity-war-2018.webp",
     "description": "Despite a lot of things to tackle, this movie still made it such that we emphasize with the loss. Favorite part, \"Tony Stark, I don't feel so good\""
+  },
+  {
+    "title": "Ant-Man and the Wasp",
+    "genre": "Sci-Fi",
+    "rating": 5,
+    "cover_url": "images/movies/ant-man-and-the-wasp-2018.webp",
+    "description": "The bestfriend still funny af. Favorite part is the Truth Serum XD and the magic trick."
   }
 ]
