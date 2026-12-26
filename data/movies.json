@@ -54,5 +54,12 @@
     "rating": 5,
     "cover_url": "images/movies/iron-man-3-2013.webp",
     "description": "Amazing again. It shows that the suit does not define him."
+  },
+  {
+    "title": "Thor: The Dark World",
+    "genre": "Action",
+    "rating": 3,
+    "cover_url": "images/movies/thor-the-dark-world-2013.webp",
+    "description": "It was okay. I just don't understand why Earth is so special that the stone pick her and Asgard trusts the Collector for some reason."
   }
 ]
