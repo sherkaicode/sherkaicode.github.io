@@ -183,11 +183,11 @@
                         <ol class="steps">
                             <li>In the Instagram app, open <b>Settings → Account type and tools → Switch to professional account</b> and choose <b>Creator</b>. It's free, and the API only works with professional accounts.</li>
                             <li>On <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">Meta for Developers</a>, create an app and choose the Instagram use case (<i>Manage messaging &amp; content on Instagram</i>).</li>
-                            <li>In the app, open <b>Instagram → API setup with Instagram business login</b>. Under <b>Generate access tokens</b>, add <b>@francis_lens_</b> and click <b>Generate token</b>. If it asks, add the account as an Instagram tester under <b>App roles</b> and accept the invite in Instagram.</li>
-                            <li>Copy the token and save it as a <a href="https://github.com/sherkaicode/sherkaicode.github.io/settings/secrets/actions/new" target="_blank" rel="noopener">repository secret</a> named <code>INSTAGRAM_TOKEN</code>.</li>
+                            <li>In the app, open <b>Use cases → Customize → API setup with Unified login</b>. Under <b>Generate access tokens</b>, add <b>@francis_lens_</b> and click <b>Generate token</b>. If it asks, add the account as an Instagram tester under <b>App roles → Roles</b> and accept the invite in Instagram.</li>
+                            <li>Copy the token (it starts with <code>EAA</code>, or <code>IG</code> in older apps) and save it as a <a href="https://github.com/sherkaicode/sherkaicode.github.io/settings/secrets/actions/new" target="_blank" rel="noopener">repository secret</a> named <code>INSTAGRAM_TOKEN</code>.</li>
                             <li>Come back here and click <b>Sync now</b>. The first sync replaces the old gallery.</li>
                         </ol>
-                        <p class="hint">Instagram tokens last 60 days. The sync renews it every week by itself and keeps the renewed token encrypted in the site. If a sync ever fails with an expired token, generate a new one and replace the secret.</p>
+                        <p class="hint">Tokens from Unified login do not expire. Older <code>IG</code> tokens last 60 days, so the sync renews them every week by itself and keeps the renewed token encrypted in the site. If a sync ever fails because of the token, generate a new one and replace the secret.</p>
                     </section>
                 </div>
 

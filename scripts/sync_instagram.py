@@ -3,7 +3,11 @@
 
 Run by .github/workflows/instagram-sync.yml once a day and from the Site
 Manager's "Sync now" button. It needs the repository secret INSTAGRAM_TOKEN,
-an access token from the Instagram API with Instagram Login.
+an access token made in the Meta app, of either kind:
+  * from "API setup with Unified login" (starts with EAA): used on graph.facebook.com,
+    reads the account it was given, and never expires;
+  * from "API setup with Instagram login" (starts with IG, older apps): used on
+    graph.instagram.com, lasts 60 days and is renewed by this script.
 
 What it does:
   * reads every post, newest first, and keeps photos and carousels (first photo);
@@ -12,8 +16,8 @@ What it does:
       first line -> title, a line starting with "📍" or "Location:" -> location,
       the rest -> description (hashtags are left out);
   * deletes saved photos whose post is gone;
-  * renews the token weekly. Instagram tokens expire after 60 days, and a renewed
-    token can differ from the old one, so the current token is kept in
+  * renews an IG token weekly. Those expire after 60 days, and a renewed token
+    can differ from the old one, so the current token is kept in
     data/instagram-token.json, encrypted with a key made from the secret.
 
 The repository is public, so tokens are never printed and are masked in the logs.
@@ -41,7 +45,9 @@ STATE_FILE = ROOT / "data" / "instagram-token.json"
 IMAGE_DIR = ROOT / "images" / "instagram"
 IMAGE_URL_DIR = "images/instagram"
 
-API = os.environ.get("INSTAGRAM_API", "https://graph.instagram.com").rstrip("/")
+INSTAGRAM_API = os.environ.get("INSTAGRAM_API", "https://graph.instagram.com").rstrip("/")
+FACEBOOK_API = os.environ.get("FACEBOOK_API", "https://graph.facebook.com/v27.0").rstrip("/")
+ACCOUNT = "francis_lens_"
 FIELDS = "id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}"
 PAGE_SIZE = 50
 MAX_PAGES = 200
@@ -54,6 +60,10 @@ KEY_CONTEXT = b"wansweb-instagram-token-v1\0"
 USER_AGENT = "wansweb-instagram-sync/1.0"
 TOKEN_HELP = ("Generate a new token (admin.html -> Photography -> Connect Instagram) and "
               "replace the INSTAGRAM_TOKEN repository secret.")
+ACCESS_HELP = (f"In the Meta app, open API setup with Unified login, check that @{ACCOUNT} is added under "
+               "Generate access tokens and that the configuration has the instagram_basic and "
+               "business_management permissions, then generate a new token and replace the "
+               "INSTAGRAM_TOKEN repository secret.")
 
 
 class ApiError(Exception):
@@ -69,6 +79,19 @@ def in_actions():
 def mask(value):
     if value and in_actions():
         print(f"::add-mask::{value}", flush=True)
+
+
+def is_unified(token):
+    """Tokens from "API setup with Unified login" start with EAA and only work on graph.facebook.com."""
+    return token.startswith("EAA")
+
+
+def token_hint(token):
+    """Say what kind of token the secret holds, without showing any of it."""
+    if token.startswith(("IG", "EAA")):
+        return ""
+    return (" The INSTAGRAM_TOKEN secret does not look like an access token, which starts with EAA "
+            "(or IG for older apps). Check that you copied the token itself, not the app ID or the app secret.")
 
 
 def log_error(message):
@@ -109,12 +132,30 @@ def get(url, *, raw=False):
         raise ApiError("Instagram sent a response that is not JSON") from None
 
 
+def api_base(token):
+    return FACEBOOK_API if is_unified(token) else INSTAGRAM_API
+
+
 def api_url(path, token, **params):
-    return f"{API}/{path}?" + urllib.parse.urlencode({**params, "access_token": token})
+    return f"{api_base(token)}/{path}?" + urllib.parse.urlencode({**params, "access_token": token})
 
 
 def fetch_profile(token):
-    return get(api_url("me", token, fields="user_id,username"))
+    """The account to sync, as {"id", "username"}."""
+    if not is_unified(token):
+        profile = get(api_url("me", token, fields="user_id,username"))
+        return {"id": "me", "username": profile.get("username")}
+    # With a Unified login token /me is a "system user"; the accounts it may read are listed here.
+    accounts = get(api_url("me/assigned_instagram_accounts", token, fields="id,username")).get("data", [])
+    for account in accounts:
+        if str(account.get("username", "")).lower() == ACCOUNT:
+            return account
+    if len(accounts) == 1 and accounts[0].get("id"):
+        return accounts[0]
+    if not accounts:
+        raise ApiError("the token was not given any Instagram account", code="no-account")
+    raise ApiError(f"the token was given {len(accounts)} Instagram accounts, and @{ACCOUNT} "
+                   "is not one of them", code="no-account")
 
 
 def refresh_token(token):
@@ -125,8 +166,9 @@ def refresh_token(token):
     return new
 
 
-def fetch_all_media(token):
-    url = api_url("me/media", token, fields=FIELDS, limit=PAGE_SIZE)
+def fetch_all_media(token, account_id):
+    url = api_url(f"{account_id}/media", token, fields=FIELDS, limit=PAGE_SIZE)
+    origin = urllib.parse.urlsplit(api_base(token))[:2]
     items = []
     for _ in range(MAX_PAGES):
         page = get(url)
@@ -134,7 +176,8 @@ def fetch_all_media(token):
         url = (page.get("paging") or {}).get("next")
         if not url:
             return items
-        if not url.startswith(API + "/"):
+        # The link carries the token, so only follow it to the API it came from.
+        if urllib.parse.urlsplit(url)[:2] != origin:
             raise ApiError("unexpected paging link")
     raise ApiError("too many pages of posts")
 
@@ -320,7 +363,8 @@ def choose_token(secret):
 
 
 def main():
-    secret = os.environ.get("INSTAGRAM_TOKEN", "").strip()
+    # Forgive quotes or spaces copied along with the token.
+    secret = os.environ.get("INSTAGRAM_TOKEN", "").strip().strip("\"'").strip()
     if not secret:
         print("The INSTAGRAM_TOKEN secret is not set, so there is nothing to sync. "
               "See admin.html -> Photography to connect Instagram.")
@@ -330,15 +374,20 @@ def main():
     try:
         token, refreshed_at, profile = choose_token(secret)
     except ApiError as e:
+        # Instagram's own reason never contains the token, and the token is masked anyway.
         if e.code == 190:
-            log_error(f"Instagram rejected the token: it has expired or was revoked. {TOKEN_HELP}")
-        else:
+            log_error(f"Instagram rejected the token ({e}).{token_hint(secret)} {TOKEN_HELP}")
+        elif e.code is None:
             log_error(f"Could not reach Instagram: {e}")
+        else:
+            log_error(f"Instagram refused the request ({e})." + (f" {ACCESS_HELP}" if is_unified(secret) else ""))
         return 1
     print(f"Connected to @{profile.get('username', '?')}.")
 
     today = dt.date.today()
-    if refreshed_at is None or (today - refreshed_at).days >= REFRESH_AFTER_DAYS:
+    if is_unified(token):
+        pass  # Unified login tokens do not expire, so there is nothing to renew.
+    elif refreshed_at is None or (today - refreshed_at).days >= REFRESH_AFTER_DAYS:
         try:
             new = refresh_token(token)
             mask(new)
@@ -350,10 +399,11 @@ def main():
             log_warning(f"Could not renew the token yet ({e}). The sync will try again next time.")
 
     try:
-        media = fetch_all_media(token)
+        media = fetch_all_media(token, profile["id"])
         photos, saved, skipped = build_gallery(media)
     except ApiError as e:
-        log_error(f"Could not read the posts: {e}" + (f" {TOKEN_HELP}" if e.code == 190 else ""))
+        help_text = TOKEN_HELP if e.code == 190 else ACCESS_HELP if is_unified(token) and e.code else ""
+        log_error(f"Could not read the posts: {e}" + (f" {help_text}" if help_text else ""))
         return 1
     except (OSError, Image.DecompressionBombError) as e:
         log_error(f"Could not save a photo ({type(e).__name__}).")
