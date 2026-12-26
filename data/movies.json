@@ -33,5 +33,12 @@
     "rating": 4,
     "cover_url": "images/movies/thor-2011.webp",
     "description": "I love how backstories and how the character is shaped makes sense as you watch the movie"
+  },
+  {
+    "title": "Captain America: The First Avenger",
+    "genre": "Action",
+    "rating": 4,
+    "cover_url": "images/movies/captain-america-the-first-avenger-2011.webp",
+    "description": "It was okay but he could have just jumped before crashing the plane."
   }
 ]
