@@ -103,5 +103,12 @@
     "rating": 5,
     "cover_url": "images/movies/doctor-strange-2016.webp",
     "description": "My idol in Sherlock Holmes. Good hero backstory."
+  },
+  {
+    "title": "Guardians of the Galaxy Vol. 2",
+    "genre": "Adventure",
+    "rating": 4,
+    "cover_url": "images/movies/guardians-of-the-galaxy-vol-2-2017.webp",
+    "description": "Still funny af. I just don't get why only Earthlings are compatible with Ego"
   }
 ]
