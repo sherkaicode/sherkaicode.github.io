@@ -310,6 +310,19 @@ select:focus {
     background-color: var(--bg-main);
 }
 
+/* A search result Wikipedia has no picture for */
+.result .no-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
+    background-color: var(--bg-main);
+    color: #8b9bb4;
+    font-size: 0.8rem;
+}
+
 .result strong {
     font-size: 0.95rem;
     line-height: 1.3;

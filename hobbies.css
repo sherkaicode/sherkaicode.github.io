@@ -434,3 +434,25 @@
     color: #9b59b6;
     border: 1px solid rgba(155, 89, 182, 0.3);
 }
+
+/* Series in Movies & Series: a tag on the poster and a badge in the modal */
+.poster-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background-color: rgba(10, 15, 25, 0.85);
+    border: 1px solid rgba(26, 188, 156, 0.6);
+    color: #1abc9c;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.type-badge.series {
+    background-color: rgba(26, 188, 156, 0.2);
+    color: #1abc9c;
+    border: 1px solid rgba(26, 188, 156, 0.3);
+}

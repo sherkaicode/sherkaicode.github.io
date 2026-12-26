@@ -111,8 +111,8 @@
             <div class="hobby-controls">
                 <button class="filter-btn active" onclick="filterSelection('photography')">Photography</button>
                 <button class="filter-btn" onclick="filterSelection('chess')">Chess</button>
+                <button class="filter-btn" onclick="filterSelection('movies')">Movies & Series</button>
                 <button class="filter-btn" onclick="filterSelection('anime')">Anime & Manga</button>
-                <button class="filter-btn" onclick="filterSelection('movies')">Movies</button>
             </div>
 
             <div id="photography" class="gallery-grid photo-mode">
@@ -123,12 +123,12 @@
                <p style="color: #bdc7d6; text-align: center;">Loading chess updates...</p>
             </div>
 
-            <div id="anime" class="gallery-grid anime-mode" style="display: none;">
-                <p style="color: #bdc7d6; text-align: center; width: 100%; grid-column: 1 / -1;">Loading collection...</p>
+            <div id="movies" class="gallery-grid anime-mode" style="display: none;">
+                <p style="color: #bdc7d6; text-align: center; width: 100%; grid-column: 1 / -1;">Loading movies and series...</p>
             </div>
 
-            <div id="movies" class="gallery-grid anime-mode" style="display: none;">
-                <p style="color: #bdc7d6; text-align: center; width: 100%; grid-column: 1 / -1;">Loading movies...</p>
+            <div id="anime" class="gallery-grid anime-mode" style="display: none;">
+                <p style="color: #bdc7d6; text-align: center; width: 100%; grid-column: 1 / -1;">Loading collection...</p>
             </div>
 
         </div>
@@ -160,8 +160,8 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadPhotography(); // synced from Instagram by .github/workflows/instagram-sync.yml
             loadChess();       // movies, anime and chess are edited in admin.html
-            loadAnime();
             loadMovies();
+            loadAnime();
         });
 
         // Entries come from Instagram captions and admin.html; escape them before putting them in HTML.
@@ -303,24 +303,26 @@
             return String(type).toLowerCase().replace(/[^a-z]/g, '');
         }
 
-        // --- 4. Load Movies ---
+        // --- 4. Load Movies & Series (entries without a type are movies) ---
         function loadMovies() {
             loadJSON('data/movies.json')
                 .then(data => {
                     const container = document.getElementById('movies');
                     container.innerHTML = '';
                     if (data.length === 0) {
-                        container.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">No movies yet.</p>';
+                        container.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">Nothing here yet.</p>';
                         return;
                     }
 
                     data.forEach(item => {
                         const stars = starsFor(item.rating);
+                        const isSeries = item.type === 'Series';
                         // Reuses the anime poster layout
                         const card = document.createElement('div');
                         card.className = 'anime-card movie-card';
                         card.dataset.title = item.title || '';
                         card.dataset.genre = item.genre || '';
+                        card.dataset.series = isSeries ? '1' : '';
                         card.dataset.stars = stars;
                         card.dataset.desc = item.description || '';
                         card.dataset.img = item.cover_url || '';
@@ -328,6 +330,7 @@
                         card.innerHTML = `
                             <div class="poster-wrapper">
                                 <img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async">
+                                ${isSeries ? '<span class="poster-tag">Series</span>' : ''}
                             </div>
                             <div class="anime-info">
                                 <div class="anime-title">${escapeHTML(item.title)}</div>
@@ -446,7 +449,8 @@
                 openModal({
                     img: card.dataset.img,
                     title: card.dataset.title,
-                    metaHTML: ratingMeta('genre', card.dataset.genre, card.dataset.stars),
+                    metaHTML: (card.dataset.series ? '<span class="type-badge series">Series</span> ' : '')
+                        + ratingMeta('genre', card.dataset.genre, card.dataset.stars),
                     desc: card.dataset.desc,
                 });
             }

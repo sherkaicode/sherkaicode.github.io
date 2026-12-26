@@ -54,17 +54,23 @@ const GENRE_NAMES = {
   'documentary film': 'Documentary',
   'superhero film': 'Superhero',
   'film noir': 'Noir',
+  'animated': 'Animation',
 };
+
+// Wikidata genres end in "film", "television series" and the like: keep the genre itself.
+const GENRE_SUFFIX = /\s+(?:film|television series|television program(?:me)?|tv series|web series|miniseries)$/;
 
 function shortGenre(label) {
   const l = label.toLowerCase().trim();
   if (GENRE_NAMES[l]) return GENRE_NAMES[l];
-  return l.replace(/\s+film$/, '').replace(/(^|[\s-])\w/g, c => c.toUpperCase());
+  const core = l.replace(GENRE_SUFFIX, '');
+  if (GENRE_NAMES[core]) return GENRE_NAMES[core];
+  return core.replace(/(^|[\s-])\w/g, c => c.toUpperCase());
 }
 
-// "Dune (2021 film)" -> "Dune"
+// "Dune (2021 film)" -> "Dune", "The Office (American TV series)" -> "The Office"
 function cleanTitle(pageTitle) {
-  return pageTitle.replace(/\s*\([^()]*\bfilm\)$/i, '').trim();
+  return pageTitle.replace(/\s*\([^()]*\b(?:film|series|miniseries)\)$/i, '').trim();
 }
 
 function yearFrom(text) {
@@ -290,10 +296,29 @@ function explain(e) {
 
 // ------------------------------------------------------------ search sources
 
-async function searchFilms(query) {
+// How to find each kind on Wikipedia, and how to tell its pages apart from the rest.
+const SCREEN_KINDS = {
+  Movie: {
+    search: 'film',
+    match: p => /\bfilm\b/i.test(p.description || '') || /film\)$/i.test(p.title),
+  },
+  Series: {
+    search: 'TV series',
+    match: p => {
+      const desc = p.description || '';
+      // Leave out pages about one season, and lists.
+      if (/\bseason \d+$/i.test(p.title) || /^list of\b/i.test(p.title) || /^season\b/i.test(desc)) return false;
+      return /\b(?:television|TV|web) (?:series|show|program|programme)\b|\bminiseries\b|\bsitcom\b|\bsoap opera\b/i.test(desc)
+        || /\b(?:series|miniseries)\)$/i.test(p.title);
+    },
+  },
+};
+
+async function searchFilms(query, kind = 'Movie') {
+  const how = SCREEN_KINDS[kind] || SCREEN_KINDS.Movie;
   const params = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', origin: '*',
-    generator: 'search', gsrsearch: `${query} film`, gsrlimit: '12',
+    generator: 'search', gsrsearch: `${query} ${how.search}`, gsrlimit: '12',
     prop: 'pageimages|description|pageprops', piprop: 'thumbnail|original',
     pithumbsize: '400', pilicense: 'any', ppprop: 'wikibase_item',
   });
@@ -301,39 +326,45 @@ async function searchFilms(query) {
   if (!res.ok) throw new Error(`Wikipedia returned ${res.status}`);
   const data = await res.json();
   const pages = (data.query && data.query.pages || []).sort((a, b) => a.index - b.index);
-  const isFilm = p => /\bfilm\b/i.test(p.description || '') || /film\)$/i.test(p.title);
-  const films = pages.filter(isFilm);
-  return (films.length ? films : pages)
-    .filter(p => p.original || p.thumbnail)
-    .map(p => ({
-      title: cleanTitle(p.title),
-      meta: p.description || '',
-      year: yearFrom(p.title) || yearFrom(p.description),
-      qid: p.pageprops && p.pageprops.wikibase_item,
-      thumb: (p.thumbnail || p.original).source,
-      poster: (p.original || p.thumbnail).source,
-    }));
+  const matches = pages.filter(how.match);
+  // An SVG (often a series logo) can't be converted here; Wikipedia's PNG thumbnail of it can.
+  const usable = img => img && !/\.svg(?:\?|$)/i.test(img.source) ? img.source : null;
+  // Pages without a picture stay: the poster can come from a file instead.
+  return (matches.length ? matches : pages).map(p => ({
+    title: cleanTitle(p.title),
+    meta: p.description || '',
+    year: yearFrom(p.title) || yearFrom(p.description),
+    qid: p.pageprops && p.pageprops.wikibase_item,
+    thumb: p.thumbnail ? p.thumbnail.source : p.original ? p.original.source : null,
+    poster: usable(p.original) || usable(p.thumbnail),
+    kind,
+  }));
 }
 
-// Genres (P136) and earliest release year (P577) from Wikidata.
-async function filmDetails(qid) {
+// Genres (P136) and first year from Wikidata: release date (P577), or start date (P580) for series.
+async function filmDetails(qid, kind = 'Movie') {
   if (!qid) return { genres: [], year: null };
   const api = 'https://www.wikidata.org/w/api.php';
+  const getJson = async url => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Wikidata returned ${r.status}`);
+    return r.json();
+  };
   const claims = async prop => {
-    const r = await fetch(`${api}?action=wbgetclaims&entity=${qid}&property=${prop}&format=json&origin=*`);
-    const j = await r.json();
+    const j = await getJson(`${api}?action=wbgetclaims&entity=${qid}&property=${prop}&format=json&origin=*`);
     return (j.claims && j.claims[prop]) || [];
   };
-  const [genreClaims, dateClaims] = await Promise.all([claims('P136'), claims('P577')]);
+  const [genreClaims, releaseClaims, startClaims] = await Promise.all(
+    [claims('P136'), claims('P577'), kind === 'Series' ? claims('P580') : []]);
+  const dateClaims = [...releaseClaims, ...startClaims];
   const ids = genreClaims.map(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id).filter(Boolean).slice(0, 20);
   let labels = [];
   if (ids.length) {
-    const r = await fetch(`${api}?action=wbgetentities&ids=${ids.join('|')}&props=labels&languages=en&format=json&origin=*`);
-    const ents = (await r.json()).entities || {};
+    const ents = (await getJson(`${api}?action=wbgetentities&ids=${ids.join('|')}&props=labels&languages=en&format=json&origin=*`)).entities || {};
     labels = ids.map(id => ents[id] && ents[id].labels.en && ents[id].labels.en.value).filter(Boolean);
   }
   const years = dateClaims
-    .map(c => c.mainsnak.datavalue && parseInt(c.mainsnak.datavalue.value.time.slice(1, 5), 10))
+    .map(c => c.mainsnak.datavalue && c.mainsnak.datavalue.value.time && parseInt(c.mainsnak.datavalue.value.time.slice(1, 5), 10))
     .filter(Boolean);
   return { genres: [...new Set(labels.map(shortGenre))], year: years.length ? Math.min(...years) : null };
 }
@@ -456,7 +487,8 @@ function initUI() {
 
   const imageSrc = path => justUploaded[path] || path;
   const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-  const label = name => ({ movies: 'movie', anime: 'anime/manga', chess: 'chess diary entry' })[name];
+  const entryLabel = (name, item) => name === 'movies' ? (item && item.type === 'Series' ? 'series' : 'movie')
+    : ({ anime: 'anime/manga', chess: 'chess diary entry' })[name];
 
   function notify(text, commit) {
     const box = $('status');
@@ -625,7 +657,7 @@ function initUI() {
       const src = item[coll.imageKey];
       const img = src ? el('img', { src: imageSrc(src), alt: '', loading: 'lazy' }) : el('span', { class: 'no-img' });
       if (src) img.addEventListener('error', () => img.classList.add('missing'));
-      const meta = name === 'movies' ? `${item.genre} · ${stars(item.rating)}`
+      const meta = name === 'movies' ? `${item.type === 'Series' ? 'Series · ' : ''}${item.genre} · ${stars(item.rating)}`
         : name === 'anime' ? `${item.type} · ${stars(item.rating)}`
         : item.date;
       return el('div', { class: `list-item${name === 'chess' ? ' wide' : ''}` },
@@ -644,7 +676,7 @@ function initUI() {
     setBusy(true);
     say(`list-msg-${name}`, 'Removing…');
     try {
-      const result = await commitCollection(session.token, coll, `Remove ${label(name)}: ${item.title}`, current => {
+      const result = await commitCollection(session.token, coll, `Remove ${entryLabel(name, item)}: ${item.title}`, current => {
         const list = current.filter(x => coll.key(x) !== coll.key(item));
         if (list.length === current.length) throw new Error('That entry is no longer on GitHub. Reload the page.');
         return { list, remove: staleImages(coll, list, [item[coll.imageKey]]) };
@@ -678,7 +710,7 @@ function initUI() {
       $(`results-${name}`).replaceChildren(...results.map(r => el('button', {
         class: 'result', type: 'button', onclick: () => openMediaEditor(name, { mode: 'add', result: r }),
       },
-        el('img', { src: r.thumb, alt: '', loading: 'lazy' }),
+        r.thumb ? el('img', { src: r.thumb, alt: '', loading: 'lazy' }) : el('span', { class: 'no-poster', text: 'No picture' }),
         el('strong', { text: r.title }),
         el('span', { class: 'result-meta', text: r.meta || (r.year ? String(r.year) : '') }),
       )));
@@ -690,7 +722,7 @@ function initUI() {
   $('search-form-movies').addEventListener('submit', e => {
     e.preventDefault();
     const q = $('q-movies').value.trim();
-    runSearch('movies', q, () => searchFilms(q));
+    runSearch('movies', q, () => searchFilms(q, $('kind-movies').value));
   });
 
   $('search-form-anime').addEventListener('submit', e => {
@@ -735,23 +767,31 @@ function initUI() {
       : `Edit “${original.title}”`;
     $('me-title').value = mode === 'add' ? result.title : original.title;
     $('me-genre-row').hidden = !isMovie;
-    $('me-type-row').hidden = isMovie;
+    // Older movie entries have no type: they are movies.
+    const types = isMovie ? ['Movie', 'Series'] : ['Anime', 'Manga'];
+    const type = (mode === 'add' ? result.kind : original.type) || types[0];
+    if (!types.includes(type)) types.push(type);
+    $('me-type').replaceChildren(...types.map(t => el('option', { value: t, text: t })));
+    $('me-type').value = type;
     $('me-genre').value = isMovie && original ? original.genre : '';
-    $('me-type').value = mode === 'add' ? (result.kind || 'Anime') : (original.type || 'Anime');
     $('me-desc').value = original ? original.description : '';
-    $('me-poster').src = mode === 'add' ? result.poster : imageSrc(original.cover_url);
+    const poster = mode === 'add' ? result.poster : imageSrc(original.cover_url);
+    $('me-poster').hidden = !poster;
+    $('me-poster').src = poster || '';
     $('me-file').value = '';
     $('me-genre-chips').replaceChildren();
     setRating(original ? original.rating : 0);
     say('me-msg', '');
     say('me-poster-hint', mode === 'edit' ? 'Keeping the current image. Choose a file to replace it.'
+      : !poster ? 'Wikipedia has no picture for this one. Choose a poster file.'
+      : result.kind === 'Series' ? 'Picture from Wikipedia, often a logo or title card for series. Choose your own poster file for a better look.'
       : isMovie ? 'Poster from Wikipedia, which only keeps small posters. Use your own file for a sharper one.'
         : 'Cover from AniList.');
     openEditorIn(name, 'media-editor');
 
     if (isMovie && mode === 'add') {
       $('me-genre-chips').append(el('span', { class: 'hint', text: 'Looking up genres…' }));
-      filmDetails(result.qid).then(det => {
+      filmDetails(result.qid, result.kind).then(det => {
         if (draft !== d) return;
         if (!d.year && det.year) d.year = det.year;
         showGenres(det.genres);
@@ -772,6 +812,7 @@ function initUI() {
     if (!f || !draft) return;
     draft.posterFile = f;
     $('me-poster').src = URL.createObjectURL(f);
+    $('me-poster').hidden = false;
     say('me-poster-hint', `Using your file: ${f.name}`);
   });
 
@@ -791,6 +832,7 @@ function initUI() {
     if (isMovie && !genre) return say('me-msg', 'Add a genre.', 'error');
     if (!(rating >= 1 && rating <= 5)) return say('me-msg', 'Pick a star rating.', 'error');
     if (!description) return say('me-msg', 'Write a short description.', 'error');
+    if (d.mode === 'add' && !d.posterFile && !d.posterUrl) return say('me-msg', 'Choose a poster file.', 'error');
     if (d.mode === 'add' && (lists[d.coll] || []).some(m => m.title.toLowerCase() === title.toLowerCase())
         && !confirm(`“${title}” is already on the list. Add it again?`)) return;
 
@@ -805,7 +847,7 @@ function initUI() {
       let newPath = null;
       const verb = d.mode === 'add' ? 'Add' : 'Update';
       const result = await commitCollection(session.token, coll,
-        `${verb} ${label(d.coll)}: ${title}${d.mode === 'add' && d.year ? ` (${d.year})` : ''}`, current => {
+        `${verb} ${entryLabel(d.coll, { type })}: ${title}${d.mode === 'add' && d.year ? ` (${d.year})` : ''}`, current => {
           let path = d.original ? d.original.cover_url : null;
           const add = [];
           if (image) {
@@ -815,7 +857,7 @@ function initUI() {
             newPath = path;
           }
           const entry = isMovie
-            ? { title, genre, rating, cover_url: path, description }
+            ? { title, type, genre, rating, cover_url: path, description }
             : { title, type, rating, cover_url: path, description };
           const list = upsert(coll, current, d, entry);
           const remove = image && d.original ? staleImages(coll, list, [d.original.cover_url]) : [];

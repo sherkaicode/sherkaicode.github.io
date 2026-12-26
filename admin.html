@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://s4.anilist.co; connect-src 'self' https://api.github.com https://en.wikipedia.org https://www.wikidata.org https://graphql.anilist.co https://upload.wikimedia.org https://s4.anilist.co; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://s4.anilist.co; connect-src 'self' https://api.github.com https://en.wikipedia.org https://www.wikidata.org https://graphql.anilist.co https://upload.wikimedia.org https://thumb.wikimedia.org https://s4.anilist.co; base-uri 'none'; object-src 'none'; form-action 'none'">
     <link rel="icon" type="image/png" href="images/fav_img.png">
     <title>Site Manager | Wan's Web</title>
     <link rel="stylesheet" href="main.css">
@@ -92,19 +92,23 @@
                 </div>
 
                 <div class="tabs" role="tablist">
-                    <button class="tab" type="button" role="tab" data-tab="movies">Movies</button>
-                    <button class="tab" type="button" role="tab" data-tab="anime">Anime &amp; Manga</button>
-                    <button class="tab" type="button" role="tab" data-tab="chess">Chess diary</button>
                     <button class="tab" type="button" role="tab" data-tab="photos">Photography</button>
+                    <button class="tab" type="button" role="tab" data-tab="chess">Chess diary</button>
+                    <button class="tab" type="button" role="tab" data-tab="movies">Movies &amp; Series</button>
+                    <button class="tab" type="button" role="tab" data-tab="anime">Anime &amp; Manga</button>
                     <button class="tab" type="button" role="tab" data-tab="settings">Settings</button>
                 </div>
 
-                <!-- Movies -->
+                <!-- Movies & Series -->
                 <div data-panel="movies" hidden>
                     <section class="panel">
-                        <h2>Add a movie</h2>
+                        <h2>Add a movie or series</h2>
                         <form id="search-form-movies" class="row">
-                            <input type="search" id="q-movies" placeholder="Type a movie title…" autocomplete="off" aria-label="Movie title">
+                            <select id="kind-movies" aria-label="Movie or series">
+                                <option value="Movie">Movie</option>
+                                <option value="Series">Series</option>
+                            </select>
+                            <input type="search" id="q-movies" placeholder="Type a title…" autocomplete="off" aria-label="Title">
                             <button class="btn primary" type="submit">Search</button>
                         </form>
                         <p id="search-msg-movies" class="msg"></p>
@@ -112,7 +116,7 @@
                     </section>
                     <div id="slot-movies"></div>
                     <section class="panel">
-                        <h2>On the Movies tab</h2>
+                        <h2>On the Movies &amp; Series tab</h2>
                         <p id="list-msg-movies" class="msg"></p>
                         <div id="list-movies" class="list"></div>
                     </section>
