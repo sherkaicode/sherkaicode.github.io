@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://s4.anilist.co; connect-src 'self' https://api.github.com https://en.wikipedia.org https://www.wikidata.org https://graphql.anilist.co https://upload.wikimedia.org https://s4.anilist.co; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <link rel="icon" type="image/png" href="images/fav_img.png">
+    <title>Site Manager | Wan's Web</title>
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="admin.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <div class="logo"><img src="images/logo.png" alt="My Logo"></div>
+            <nav>
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="bio.html" class="nav-link">Bio</a>
+                <a href="research.html" class="nav-link">Research</a>
+                <a href="hobbies.html" class="nav-link">Hobbies</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <div class="container admin">
+            <h1 class="page-title">Site Manager</h1>
+
+            <div id="status" class="status" role="status" hidden></div>
+
+            <!-- ============ loading ============ -->
+            <section id="view-loading" class="panel narrow">
+                <p id="loading-msg" class="msg">Loading…</p>
+            </section>
+
+            <!-- ============ login ============ -->
+            <section id="view-login" class="panel narrow" hidden>
+                <h2>Log in</h2>
+                <form id="login-form" class="stack">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" autocomplete="current-password" required>
+                    <button class="btn primary" type="submit">Log in</button>
+                </form>
+                <p id="login-msg" class="msg"></p>
+                <p class="hint">Forgot it, or need a new GitHub token? <button id="forgot" class="link-btn" type="button">Reset the login</button></p>
+            </section>
+
+            <!-- ============ setup ============ -->
+            <section id="view-setup" class="panel" hidden>
+                <h2 id="setup-heading">Set up the Site Manager</h2>
+                <p id="setup-intro"></p>
+                <ol class="steps">
+                    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new fine-grained token page</a> and name it “Site Manager”. Pick an expiry, such as one year.</li>
+                    <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>sherkaicode.github.io</b>.</li>
+                    <li>Under <b>Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>, and <b>Actions</b> to <b>Read and write</b> (for the Instagram <i>Sync now</i> button).</li>
+                    <li>Click <b>Generate token</b>, copy it and paste it below.</li>
+                </ol>
+                <form id="setup-form" class="stack">
+                    <label for="setup-token">GitHub token</label>
+                    <input type="password" id="setup-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+
+                    <label for="setup-pass">Choose a password</label>
+                    <input type="password" id="setup-pass" autocomplete="new-password" minlength="12">
+                    <span class="hint">At least 12 characters. Four or five random words, like “maple orbit cactus lantern”, are strong and easy to remember. Don't reuse another password.</span>
+
+                    <label for="setup-pass2">Type it again</label>
+                    <input type="password" id="setup-pass2" autocomplete="new-password">
+
+                    <div class="row actions">
+                        <button class="btn primary" type="submit">Save and log in</button>
+                        <button id="setup-back" class="btn secondary" type="button" hidden>Back to log in</button>
+                    </div>
+                </form>
+                <p id="setup-msg" class="msg"></p>
+                <details class="about">
+                    <summary>How is this kept safe?</summary>
+                    <p>Your browser encrypts the token with your password (AES-256-GCM, with a key made by 600,000 rounds of PBKDF2-SHA256) and saves only the encrypted copy in the site, as <code>data/admin-key.json</code>. The password itself is never saved or sent anywhere. After you log in, the token stays in this tab's memory and is gone when you close it or log out.</p>
+                    <p>Anyone can download the encrypted file and try to guess the password, so a long password is what keeps it safe. The token can only change this one repository, and you can revoke it on GitHub at any time.</p>
+                </details>
+            </section>
+
+            <!-- ============ app ============ -->
+            <section id="view-app" hidden>
+                <div class="app-bar">
+                    <span>Logged in as <b id="gh-login"></b></span>
+                    <button id="logout" class="link-btn" type="button">Log out</button>
+                </div>
+
+                <div class="tabs" role="tablist">
+                    <button class="tab" type="button" role="tab" data-tab="movies">Movies</button>
+                    <button class="tab" type="button" role="tab" data-tab="anime">Anime &amp; Manga</button>
+                    <button class="tab" type="button" role="tab" data-tab="chess">Chess diary</button>
+                    <button class="tab" type="button" role="tab" data-tab="photos">Photography</button>
+                    <button class="tab" type="button" role="tab" data-tab="settings">Settings</button>
+                </div>
+
+                <!-- Movies -->
+                <div data-panel="movies" hidden>
+                    <section class="panel">
+                        <h2>Add a movie</h2>
+                        <form id="search-form-movies" class="row">
+                            <input type="search" id="q-movies" placeholder="Type a movie title…" autocomplete="off" aria-label="Movie title">
+                            <button class="btn primary" type="submit">Search</button>
+                        </form>
+                        <p id="search-msg-movies" class="msg"></p>
+                        <div id="results-movies" class="results"></div>
+                    </section>
+                    <div id="slot-movies"></div>
+                    <section class="panel">
+                        <h2>On the Movies tab</h2>
+                        <p id="list-msg-movies" class="msg"></p>
+                        <div id="list-movies" class="list"></div>
+                    </section>
+                </div>
+
+                <!-- Anime & Manga -->
+                <div data-panel="anime" hidden>
+                    <section class="panel">
+                        <h2>Add an anime or manga</h2>
+                        <form id="search-form-anime" class="row">
+                            <select id="kind-anime" aria-label="Anime or manga">
+                                <option value="Anime">Anime</option>
+                                <option value="Manga">Manga</option>
+                            </select>
+                            <input type="search" id="q-anime" placeholder="Type a title…" autocomplete="off" aria-label="Title">
+                            <button class="btn primary" type="submit">Search</button>
+                        </form>
+                        <p id="search-msg-anime" class="msg"></p>
+                        <div id="results-anime" class="results"></div>
+                    </section>
+                    <div id="slot-anime"></div>
+                    <section class="panel">
+                        <h2>On the Anime &amp; Manga tab</h2>
+                        <p id="list-msg-anime" class="msg"></p>
+                        <div id="list-anime" class="list"></div>
+                    </section>
+                </div>
+
+                <!-- Chess -->
+                <div data-panel="chess" hidden>
+                    <section class="panel">
+                        <div class="row spread">
+                            <h2>Chess diary</h2>
+                            <button id="chess-new" class="btn primary" type="button">New entry</button>
+                        </div>
+                        <p class="hint">Write about a game or your day, and add a screenshot or photo.</p>
+                    </section>
+                    <div id="slot-chess"></div>
+                    <section class="panel">
+                        <h2>Entries</h2>
+                        <p id="list-msg-chess" class="msg"></p>
+                        <div id="list-chess" class="list"></div>
+                    </section>
+                </div>
+
+                <!-- Photography -->
+                <div data-panel="photos" hidden>
+                    <section class="panel">
+                        <h2>Photography comes from Instagram</h2>
+                        <p>The gallery copies every photo post from <a href="https://www.instagram.com/francis_lens_/" target="_blank" rel="noopener">@francis_lens_</a> once a day, and each photo links back to its post. To change a photo, edit or delete the post on Instagram.</p>
+                        <p id="photos-msg" class="msg"></p>
+                        <p id="photos-run" class="hint"></p>
+                        <div class="row actions">
+                            <button id="sync-now" class="btn primary" type="button">Sync now</button>
+                        </div>
+                    </section>
+                    <section class="panel">
+                        <h2>How captions become the gallery</h2>
+                        <ul class="steps">
+                            <li>The <b>first line</b> is the title.</li>
+                            <li>A line that starts with <b>📍</b> is the location, for example <code>📍 Lanao del Norte, Philippines</code>. Keep it to a province or country.</li>
+                            <li>The rest is the description. Hashtags are left out.</li>
+                            <li>Videos and reels are skipped. A carousel shows its first photo.</li>
+                        </ul>
+                    </section>
+                    <section class="panel">
+                        <h2>Connect Instagram (once)</h2>
+                        <ol class="steps">
+                            <li>In the Instagram app, open <b>Settings → Account type and tools → Switch to professional account</b> and choose <b>Creator</b>. It's free, and the API only works with professional accounts.</li>
+                            <li>On <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">Meta for Developers</a>, create an app and choose the Instagram use case (<i>Manage messaging &amp; content on Instagram</i>).</li>
+                            <li>In the app, open <b>Instagram → API setup with Instagram business login</b>. Under <b>Generate access tokens</b>, add <b>@francis_lens_</b> and click <b>Generate token</b>. If it asks, add the account as an Instagram tester under <b>App roles</b> and accept the invite in Instagram.</li>
+                            <li>Copy the token and save it as a <a href="https://github.com/sherkaicode/sherkaicode.github.io/settings/secrets/actions/new" target="_blank" rel="noopener">repository secret</a> named <code>INSTAGRAM_TOKEN</code>.</li>
+                            <li>Come back here and click <b>Sync now</b>. The first sync replaces the old gallery.</li>
+                        </ol>
+                        <p class="hint">Instagram tokens last 60 days. The sync renews it every week by itself and keeps the renewed token encrypted in the site. If a sync ever fails with an expired token, generate a new one and replace the secret.</p>
+                    </section>
+                </div>
+
+                <!-- Settings -->
+                <div data-panel="settings" hidden>
+                    <section class="panel">
+                        <h2>Change password or GitHub token</h2>
+                        <form id="settings-form" class="stack">
+                            <label for="set-token">New GitHub token <span class="hint">(optional: leave empty to keep the current one)</span></label>
+                            <input type="password" id="set-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+
+                            <label for="set-pass">New password</label>
+                            <input type="password" id="set-pass" autocomplete="new-password" minlength="12">
+
+                            <label for="set-pass2">Type it again</label>
+                            <input type="password" id="set-pass2" autocomplete="new-password">
+
+                            <div class="row actions">
+                                <button class="btn primary" type="submit">Save</button>
+                            </div>
+                        </form>
+                        <p id="settings-msg" class="msg"></p>
+                    </section>
+                </div>
+            </section>
+
+            <!-- ============ editors (moved under the active tab when opened) ============ -->
+            <section id="media-editor" class="panel" hidden>
+                <h2 id="me-heading">Add details</h2>
+                <form id="media-form" class="editor">
+                    <div class="editor-poster">
+                        <img id="me-poster" alt="Cover preview">
+                        <label class="file-btn">
+                            Use my own image
+                            <input type="file" id="me-file" accept="image/*">
+                        </label>
+                        <p id="me-poster-hint" class="hint"></p>
+                    </div>
+                    <div class="editor-fields">
+                        <label for="me-title">Title</label>
+                        <input id="me-title" autocomplete="off">
+
+                        <div id="me-genre-row" class="field">
+                            <label for="me-genre">Genre</label>
+                            <input id="me-genre" autocomplete="off">
+                            <div id="me-genre-chips" class="chips"></div>
+                        </div>
+
+                        <div id="me-type-row" class="field">
+                            <label for="me-type">Type</label>
+                            <select id="me-type">
+                                <option value="Anime">Anime</option>
+                                <option value="Manga">Manga</option>
+                            </select>
+                        </div>
+
+                        <label>Your rating</label>
+                        <div id="me-stars" class="stars" role="group" aria-label="Rating">
+                            <button type="button" aria-label="1 star">★</button>
+                            <button type="button" aria-label="2 stars">★</button>
+                            <button type="button" aria-label="3 stars">★</button>
+                            <button type="button" aria-label="4 stars">★</button>
+                            <button type="button" aria-label="5 stars">★</button>
+                        </div>
+
+                        <label for="me-desc">Description</label>
+                        <textarea id="me-desc" rows="5" placeholder="What did you think of it?"></textarea>
+
+                        <div class="row actions">
+                            <button class="btn primary" type="submit">Publish</button>
+                            <button id="me-cancel" class="btn secondary" type="button">Cancel</button>
+                        </div>
+                        <p id="me-msg" class="msg"></p>
+                    </div>
+                </form>
+            </section>
+
+            <section id="chess-editor" class="panel" hidden>
+                <h2 id="ce-heading">New diary entry</h2>
+                <form id="chess-form" class="editor">
+                    <div class="editor-poster photo">
+                        <img id="ce-photo" alt="Photo preview" hidden>
+                        <label class="file-btn">
+                            Choose a photo
+                            <input type="file" id="ce-file" accept="image/*">
+                        </label>
+                        <p id="ce-photo-hint" class="hint"></p>
+                    </div>
+                    <div class="editor-fields">
+                        <div class="row two">
+                            <div class="field grow">
+                                <label for="ce-title">Title</label>
+                                <input id="ce-title" autocomplete="off" placeholder="Knight sacrifice">
+                            </div>
+                            <div class="field">
+                                <label for="ce-date">Date</label>
+                                <input type="date" id="ce-date">
+                            </div>
+                        </div>
+
+                        <div id="ce-diary-fields" class="field">
+                            <div class="row three">
+                                <div class="field">
+                                    <label for="ce-location">Location</label>
+                                    <input id="ce-location" autocomplete="off" placeholder="Province or country">
+                                </div>
+                                <div class="field">
+                                    <label for="ce-weather">Weather</label>
+                                    <input id="ce-weather" autocomplete="off" placeholder="Rainy">
+                                </div>
+                                <div class="field">
+                                    <label for="ce-mood">Mood</label>
+                                    <input id="ce-mood" autocomplete="off" placeholder="Good">
+                                </div>
+                            </div>
+                            <label for="ce-log">Log</label>
+                            <textarea id="ce-log" rows="6" placeholder="How did the game go? How was your day?"></textarea>
+                        </div>
+
+                        <div id="ce-raw-fields" class="field" hidden>
+                            <label for="ce-content">Text</label>
+                            <textarea id="ce-content" rows="7"></textarea>
+                        </div>
+
+                        <div class="row actions">
+                            <button class="btn primary" type="submit">Publish</button>
+                            <button id="ce-cancel" class="btn secondary" type="button">Cancel</button>
+                        </div>
+                        <p id="ce-msg" class="msg"></p>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Francis Lance Jumawan</p>
+    </footer>
+
+</body>
+</html>

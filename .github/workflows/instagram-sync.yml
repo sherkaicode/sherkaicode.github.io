@@ -1,0 +1,60 @@
+# Copies the photo posts of @francis_lens_ into the Photography gallery.
+# Runs every day, and from the Site Manager's "Sync now" button (admin.html).
+# Needs the repository secret INSTAGRAM_TOKEN; see scripts/sync_instagram.py.
+name: Instagram sync
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: instagram-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'sherkaicode/sherkaicode.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow and cryptography
+        run: pip install --disable-pip-version-check "pillow>=11,<13" "cryptography>=44,<47"
+
+      - name: Sync with Instagram
+        id: sync
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: python scripts/sync_instagram.py
+
+      # Runs even when the sync failed, so a renewed token is never lost.
+      - name: Commit and publish
+        if: always() && steps.sync.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_OK: ${{ steps.sync.outcome == 'success' }}
+        run: |
+          if [ -f data/instagram-token.json ]; then git add data/instagram-token.json; fi
+          if [ "$SYNC_OK" = "true" ]; then git add -A data/photography.json images; fi
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Sync Instagram photos"
+          git pull -q --rebase --autostash
+          git push -q
+          # Pushes made with the workflow token may not start a Pages build, so ask for one.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null \
+            || echo "Could not request a Pages build; the site updates on the next push."

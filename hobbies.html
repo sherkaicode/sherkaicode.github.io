@@ -112,9 +112,7 @@
                 <button class="filter-btn active" onclick="filterSelection('photography')">Photography</button>
                 <button class="filter-btn" onclick="filterSelection('chess')">Chess</button>
                 <button class="filter-btn" onclick="filterSelection('anime')">Anime & Manga</button>
-                <!-- Movies tab hidden until data/movies.json has a few more entries.
-                     To show it again, uncomment this button and loadMovies() below. -->
-                <!-- <button class="filter-btn" onclick="filterSelection('movies')">Movies</button> -->
+                <button class="filter-btn" onclick="filterSelection('movies')">Movies</button>
             </div>
 
             <div id="photography" class="gallery-grid photo-mode">
@@ -153,113 +151,144 @@
                 <div class="modal-meta">
                     <span id="modal-loc"></span> </div>
                 <p id="modal-desc">Description goes here...</p>
+                <a id="modal-ig" class="modal-ig" href="#" target="_blank" rel="noopener" hidden><i class="fab fa-instagram"></i> View on Instagram</a>
             </div>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            loadPhotography();
-            loadChess(); 
-            loadAnime(); 
-            // loadMovies(); // Movies tab is hidden for now (see the button above)
+            loadPhotography(); // synced from Instagram by .github/workflows/instagram-sync.yml
+            loadChess();       // movies, anime and chess are edited in admin.html
+            loadAnime();
+            loadMovies();
         });
+
+        // Entries come from Instagram captions and admin.html; escape them before putting them in HTML.
+        function escapeHTML(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        }
+
+        function starsFor(rating) {
+            const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+            return '★'.repeat(n) + '☆'.repeat(5 - n);
+        }
+
+        function instagramLink(url) {
+            return typeof url === 'string' && url.startsWith('https://www.instagram.com/') ? url : '';
+        }
+
+        // Check for a newer file on each visit, so updates show up soon after publishing.
+        function loadJSON(path) {
+            return fetch(path, { cache: 'no-cache' }).then(res => {
+                if (!res.ok) throw new Error(`${path}: ${res.status}`);
+                return res.json();
+            });
+        }
+
+        function showError(id, err) {
+            console.error(err);
+            document.getElementById(id).innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">Failed to load data.</p>';
+        }
 
         // --- 1. Load Photography ---
         function loadPhotography() {
-            fetch('data/photography.json')
-                .then(res => res.json())
+            loadJSON('data/photography.json')
                 .then(data => {
                     const container = document.getElementById('photography');
-                    container.innerHTML = ''; 
+                    container.innerHTML = '';
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">No photos yet.</p>';
+                        return;
+                    }
                     data.forEach(photo => {
+                        const ig = instagramLink(photo.instagram_url);
                         const card = document.createElement('div');
                         card.className = 'photo-card';
-                        card.setAttribute('data-title', photo.title);
-                        card.setAttribute('data-loc', photo.location);
-                        card.setAttribute('data-desc', photo.description);
+                        card.dataset.title = photo.title || '';
+                        card.dataset.loc = photo.location || '';
+                        card.dataset.desc = photo.description || '';
+                        card.dataset.ig = ig;
 
                         card.innerHTML = `
-                            <div class="image-wrapper"><img src="${photo.url}" alt="${photo.title}" loading="lazy" decoding="async"></div>
+                            <div class="image-wrapper"><img src="${escapeHTML(photo.url)}" alt="${escapeHTML(photo.title)}" loading="lazy" decoding="async"></div>
                             <div class="photo-info">
-                                <span class="photo-title">${photo.title}</span>
-                                <span class="photo-location"><i class="fas fa-map-marker-alt"></i> ${photo.location}</span>
-                            </div>`;
+                                <span class="photo-title">${escapeHTML(photo.title)}</span>
+                                ${photo.location ? `<span class="photo-location"><i class="fas fa-map-marker-alt"></i> ${escapeHTML(photo.location)}</span>` : ''}
+                            </div>
+                            ${ig ? `<a class="ig-link" href="${escapeHTML(ig)}" target="_blank" rel="noopener" title="View on Instagram" aria-label="View on Instagram"><i class="fab fa-instagram"></i></a>` : ''}`;
                         container.appendChild(card);
                     });
                 })
-                .catch(err => console.error(err));
+                .catch(err => showError('photography', err));
         }
 
         // --- 2. Load Chess ---
         function loadChess() {
-            fetch('data/chess.json')
-                .then(res => res.json())
+            loadJSON('data/chess.json')
                 .then(data => {
                     const container = document.getElementById('chess');
-                    container.innerHTML = ''; 
-                    if(data.length === 0) {
+                    container.innerHTML = '';
+                    if (data.length === 0) {
                         container.innerHTML = '<p style="text-align:center; color:#888;">No posts yet.</p>';
                         return;
                     }
                     data.forEach(post => {
                         const article = document.createElement('article');
                         article.className = 'blog-post';
-                        article.setAttribute('data-title', post.title);
-                        article.setAttribute('data-date', post.date);
-                        if(post.image_url) article.setAttribute('data-img', post.image_url);
+                        article.dataset.title = post.title || '';
+                        article.dataset.date = post.date || '';
+                        article.dataset.content = post.content || '';
+                        if (post.image_url) article.dataset.img = post.image_url;
 
-                        let imageHTML = post.image_url ? `<img src="${post.image_url}" class="blog-image" alt="${post.title}" loading="lazy" decoding="async">` : '';
+                        const imageHTML = post.image_url ? `<img src="${escapeHTML(post.image_url)}" class="blog-image" alt="${escapeHTML(post.title)}" loading="lazy" decoding="async">` : '';
 
                         article.innerHTML = `
                             <div class="post-text-content">
                                 <div class="blog-header">
-                                    <h3 class="blog-title">${post.title}</h3>
-                                    <span class="blog-date"><i class="far fa-calendar-alt"></i> ${post.date}</span>
+                                    <h3 class="blog-title">${escapeHTML(post.title)}</h3>
+                                    <span class="blog-date"><i class="far fa-calendar-alt"></i> ${escapeHTML(post.date)}</span>
                                 </div>
-                                <div class="blog-content-preview">${post.content}</div>
+                                <div class="blog-content-preview">${escapeHTML(post.content)}</div>
                             </div>
                             ${imageHTML}
                         `;
                         container.appendChild(article);
                     });
                 })
-                .catch(err => console.error(err));
+                .catch(err => showError('chess', err));
         }
 
         // --- 3. Load Anime ---
         function loadAnime() {
-            fetch('data/anime.json')
-                .then(res => res.json())
+            loadJSON('data/anime.json')
                 .then(data => {
                     const container = document.getElementById('anime');
                     container.innerHTML = '';
-                    if(data.length === 0) {
-                        container.innerHTML = '<p style="text-align:center; color:#888;">No entries yet.</p>';
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">No entries yet.</p>';
                         return;
                     }
 
                     data.forEach(item => {
-                        let stars = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
-
-                        // We use 'anime-card' class for styling
+                        const stars = starsFor(item.rating);
+                        const type = item.type || '';
                         const card = document.createElement('div');
                         card.className = 'anime-card';
-                        
-                        card.setAttribute('data-title', item.title);
-                        card.setAttribute('data-type', item.type);
-                        card.setAttribute('data-stars', stars);
-                        card.setAttribute('data-desc', item.description);
-                        card.setAttribute('data-img', item.cover_url);
+                        card.dataset.title = item.title || '';
+                        card.dataset.type = type;
+                        card.dataset.stars = stars;
+                        card.dataset.desc = item.description || '';
+                        card.dataset.img = item.cover_url || '';
 
                         card.innerHTML = `
                             <div class="poster-wrapper">
-                                <img src="${item.cover_url}" alt="${item.title}" loading="lazy" decoding="async">
+                                <img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async">
                             </div>
                             <div class="anime-info">
-                                <div class="anime-title">${item.title}</div>
+                                <div class="anime-title">${escapeHTML(item.title)}</div>
                                 <div class="anime-meta">
-                                    <span class="type-badge ${item.type.toLowerCase()}">${item.type}</span>
+                                    <span class="type-badge ${badgeClass(type)}">${escapeHTML(type)}</span>
                                     <span class="star-rating">${stars}</span>
                                 </div>
                             </div>
@@ -267,42 +296,43 @@
                         container.appendChild(card);
                     });
                 })
-                .catch(err => console.error(err));
+                .catch(err => showError('anime', err));
         }
 
-        // --- 4. Load Movies (NEW) ---
+        function badgeClass(type) {
+            return String(type).toLowerCase().replace(/[^a-z]/g, '');
+        }
+
+        // --- 4. Load Movies ---
         function loadMovies() {
-            fetch('data/movies.json')
-                .then(res => res.json())
+            loadJSON('data/movies.json')
                 .then(data => {
                     const container = document.getElementById('movies');
                     container.innerHTML = '';
-                    if(data.length === 0) {
-                        container.innerHTML = '<p style="text-align:center; color:#888;">No movies yet.</p>';
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="text-align:center; color:#888; grid-column: 1 / -1;">No movies yet.</p>';
                         return;
                     }
 
                     data.forEach(item => {
-                        let stars = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
-
-                        // Reuse 'anime-card' class for consistent poster layout
+                        const stars = starsFor(item.rating);
+                        // Reuses the anime poster layout
                         const card = document.createElement('div');
-                        card.className = 'anime-card movie-card'; // Added movie-card for specificity if needed
-                        
-                        card.setAttribute('data-title', item.title);
-                        card.setAttribute('data-genre', item.genre);
-                        card.setAttribute('data-stars', stars);
-                        card.setAttribute('data-desc', item.description);
-                        card.setAttribute('data-img', item.cover_url);
+                        card.className = 'anime-card movie-card';
+                        card.dataset.title = item.title || '';
+                        card.dataset.genre = item.genre || '';
+                        card.dataset.stars = stars;
+                        card.dataset.desc = item.description || '';
+                        card.dataset.img = item.cover_url || '';
 
                         card.innerHTML = `
                             <div class="poster-wrapper">
-                                <img src="${item.cover_url}" alt="${item.title}" loading="lazy" decoding="async">
+                                <img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async">
                             </div>
                             <div class="anime-info">
-                                <div class="anime-title">${item.title}</div>
+                                <div class="anime-title">${escapeHTML(item.title)}</div>
                                 <div class="anime-meta">
-                                    <span class="type-badge genre">${item.genre}</span>
+                                    <span class="type-badge genre">${escapeHTML(item.genre)}</span>
                                     <span class="star-rating">${stars}</span>
                                 </div>
                             </div>
@@ -310,10 +340,7 @@
                         container.appendChild(card);
                     });
                 })
-                .catch(err => {
-                    console.error('Error loading movies:', err);
-                    document.getElementById('movies').innerHTML = '<p style="text-align:center;">Failed to load data.</p>';
-                });
+                .catch(err => showError('movies', err));
         }
 
         // --- 5. Filter Logic ---
@@ -347,18 +374,42 @@
         const modalTitle = document.getElementById("modal-title");
         const modalLoc = document.getElementById("modal-loc");
         const modalDesc = document.getElementById("modal-desc");
+        const modalIg = document.getElementById("modal-ig");
         const closeBtn = document.querySelector(".close-btn");
+
+        function openModal({ img, title, metaHTML, desc, ig }) {
+            if (img) {
+                modalImg.src = img;
+                modalImg.style.display = 'block';
+            } else {
+                modalImg.style.display = 'none';
+                modalImg.src = '';
+            }
+            modalTitle.textContent = title;
+            modalLoc.innerHTML = metaHTML;
+            modalDesc.textContent = desc;
+            modalIg.hidden = !ig;
+            modalIg.href = ig || '#';
+            modal.classList.add('show');
+        }
+
+        function ratingMeta(badgeClassName, label, stars) {
+            return `<span class="type-badge ${badgeClassName}">${escapeHTML(label)}</span> <span style="margin-left:10px; color:#f1c40f;">${escapeHTML(stars)}</span>`;
+        }
 
         // A. Photography Click
         document.getElementById('photography').addEventListener('click', function(e) {
+            if (e.target.closest('.ig-link')) return; // the Instagram icon opens the post instead
             const card = e.target.closest('.photo-card');
             if (card) {
-                modalImg.style.display = 'block'; 
-                modalImg.src = card.querySelector('img').src;
-                modalTitle.textContent = card.getAttribute('data-title');
-                modalLoc.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${card.getAttribute('data-loc')}`;
-                modalDesc.textContent = card.getAttribute('data-desc');
-                modal.classList.add('show');
+                const loc = card.dataset.loc;
+                openModal({
+                    img: card.querySelector('img').src,
+                    title: card.dataset.title,
+                    metaHTML: loc ? `<i class="fas fa-map-marker-alt"></i> ${escapeHTML(loc)}` : '',
+                    desc: card.dataset.desc,
+                    ig: card.dataset.ig,
+                });
             }
         });
 
@@ -366,23 +417,12 @@
         document.getElementById('chess').addEventListener('click', function(e) {
             const card = e.target.closest('.blog-post');
             if (card) {
-                const imgUrl = card.getAttribute('data-img');
-                const title = card.getAttribute('data-title');
-                const date = card.getAttribute('data-date');
-                const content = card.querySelector('.blog-content-preview').innerText;
-
-                modalTitle.textContent = title;
-                modalLoc.innerHTML = `<i class="far fa-calendar-alt"></i> ${date}`;
-                modalDesc.textContent = content; 
-
-                if (imgUrl) {
-                    modalImg.src = imgUrl;
-                    modalImg.style.display = 'block';
-                } else {
-                    modalImg.style.display = 'none';
-                    modalImg.src = ''; 
-                }
-                modal.classList.add('show');
+                openModal({
+                    img: card.dataset.img,
+                    title: card.dataset.title,
+                    metaHTML: `<i class="far fa-calendar-alt"></i> ${escapeHTML(card.dataset.date)}`,
+                    desc: card.dataset.content,
+                });
             }
         });
 
@@ -390,38 +430,25 @@
         document.getElementById('anime').addEventListener('click', function(e) {
             const card = e.target.closest('.anime-card');
             if (card) {
-                const imgUrl = card.getAttribute('data-img');
-                const title = card.getAttribute('data-title');
-                const type = card.getAttribute('data-type');
-                const stars = card.getAttribute('data-stars');
-                const desc = card.getAttribute('data-desc');
-
-                modalImg.src = imgUrl;
-                modalImg.style.display = 'block';
-                modalTitle.textContent = title;
-                modalLoc.innerHTML = `<span class="type-badge ${type.toLowerCase()}">${type}</span> <span style="margin-left:10px; color:#f1c40f;">${stars}</span>`;
-                modalDesc.textContent = desc;
-                modal.classList.add('show');
+                openModal({
+                    img: card.dataset.img,
+                    title: card.dataset.title,
+                    metaHTML: ratingMeta(badgeClass(card.dataset.type), card.dataset.type, card.dataset.stars),
+                    desc: card.dataset.desc,
+                });
             }
         });
 
-        // D. Movies Click (NEW)
+        // D. Movies Click
         document.getElementById('movies').addEventListener('click', function(e) {
             const card = e.target.closest('.movie-card');
             if (card) {
-                const imgUrl = card.getAttribute('data-img');
-                const title = card.getAttribute('data-title');
-                const genre = card.getAttribute('data-genre');
-                const stars = card.getAttribute('data-stars');
-                const desc = card.getAttribute('data-desc');
-
-                modalImg.src = imgUrl;
-                modalImg.style.display = 'block';
-                modalTitle.textContent = title;
-                // Reuse Genre badge style
-                modalLoc.innerHTML = `<span class="type-badge genre">${genre}</span> <span style="margin-left:10px; color:#f1c40f;">${stars}</span>`;
-                modalDesc.textContent = desc;
-                modal.classList.add('show');
+                openModal({
+                    img: card.dataset.img,
+                    title: card.dataset.title,
+                    metaHTML: ratingMeta('genre', card.dataset.genre, card.dataset.stars),
+                    desc: card.dataset.desc,
+                });
             }
         });
 

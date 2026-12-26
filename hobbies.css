@@ -143,6 +143,32 @@
     z-index: 10;
 }
 
+/* Instagram icon in the corner of each photo card */
+.ig-link {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(43, 50, 64, 0.75);
+    color: #fff;
+    font-size: 1.1rem;
+    text-decoration: none;
+    opacity: 0.85;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.ig-link:hover,
+.ig-link:focus-visible {
+    opacity: 1;
+    background-color: var(--text-accent);
+    color: var(--bg-main);
+}
+
 .photo-card:hover img {
     /* Subtle zoom inside the frame */
     transform: scale(1.05);
@@ -240,6 +266,27 @@
     line-height: 1.8;
     color: var(--text-light);
     font-size: 1rem;
+    white-space: pre-line; /* keep the line breaks of captions and diary entries */
+}
+
+/* "View on Instagram" in the photo viewer */
+.modal-ig {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--text-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.modal-ig[hidden] {
+    display: none;
+}
+
+.modal-ig:hover {
+    text-decoration: underline;
 }
 
 /* Close Button */
