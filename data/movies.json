@@ -145,5 +145,12 @@
     "rating": 5,
     "cover_url": "images/movies/ant-man-and-the-wasp-2018.webp",
     "description": "The bestfriend still funny af. Favorite part is the Truth Serum XD and the magic trick."
+  },
+  {
+    "title": "Captain Marvel",
+    "genre": "Superhero",
+    "rating": 3,
+    "cover_url": "images/movies/captain-marvel-2019.webp",
+    "description": "I don't quite get how she got that powerful from the Tesseract"
   }
 ]
