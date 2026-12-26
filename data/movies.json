@@ -82,5 +82,12 @@
     "rating": 5,
     "cover_url": "images/movies/avengers-age-of-ultron-2015.webp",
     "description": "Jarvis for the win. Amazing movie"
+  },
+  {
+    "title": "Ant-Man",
+    "genre": "Action",
+    "rating": 4,
+    "cover_url": "images/movies/ant-man-2015.webp",
+    "description": "The bestfriend of Ant-man was funny"
   }
 ]
