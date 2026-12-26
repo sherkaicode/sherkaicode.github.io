@@ -124,5 +124,12 @@
     "rating": 4,
     "cover_url": "images/movies/thor-ragnarok-2017.webp",
     "description": "Hulk is so weak...."
+  },
+  {
+    "title": "Black Panther",
+    "genre": "Action",
+    "rating": 4,
+    "cover_url": "images/movies/black-panther-2018.webp",
+    "description": "So you mean we could have a lot of Black Panthers? Since two can exist at the same time. This could have been a powerful army to use and defend against invasions."
   }
 ]
