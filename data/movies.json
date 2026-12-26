@@ -96,5 +96,12 @@
     "rating": 5,
     "cover_url": "images/movies/captain-america-civil-war-2016.webp",
     "description": "Amazing concept. It shows that this is not just a superhero movie but also that it is happening in Earth. For this one, I side with Iron Man."
+  },
+  {
+    "title": "Doctor Strange",
+    "genre": "Fantasy",
+    "rating": 5,
+    "cover_url": "images/movies/doctor-strange-2016.webp",
+    "description": "My idol in Sherlock Holmes. Good hero backstory."
   }
 ]
