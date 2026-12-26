@@ -68,5 +68,12 @@
     "rating": 4,
     "cover_url": "images/movies/captain-america-the-winter-soldier-2014.webp",
     "description": "The action and fight scene was nice"
+  },
+  {
+    "title": "Guardians of the Galaxy",
+    "genre": "Sci-Fi",
+    "rating": 5,
+    "cover_url": "images/movies/guardians-of-the-galaxy-2014.webp",
+    "description": "I love the songs and it was funny"
   }
 ]
