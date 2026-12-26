@@ -40,5 +40,12 @@
     "rating": 4,
     "cover_url": "images/movies/captain-america-the-first-avenger-2011.webp",
     "description": "It was okay but he could have just jumped before crashing the plane."
+  },
+  {
+    "title": "The Avengers",
+    "genre": "Action",
+    "rating": 5,
+    "cover_url": "images/movies/the-avengers-2012.webp",
+    "description": "Amazing plot. It gives the reason first why they formed the team to begin with. Its just the nuke is unreasonably powerful. Stark first sacrificial play."
   }
 ]
