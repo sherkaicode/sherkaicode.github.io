@@ -47,5 +47,12 @@
     "rating": 5,
     "cover_url": "images/movies/the-avengers-2012.webp",
     "description": "Amazing plot. It gives the reason first why they formed the team to begin with. Its just the nuke is unreasonably powerful. Stark first sacrificial play."
+  },
+  {
+    "title": "Iron Man 3",
+    "genre": "Sci-Fi",
+    "rating": 5,
+    "cover_url": "images/movies/iron-man-3-2013.webp",
+    "description": "Amazing again. It shows that the suit does not define him."
   }
 ]
