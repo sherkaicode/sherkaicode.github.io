@@ -159,5 +159,12 @@
     "rating": 5,
     "cover_url": "images/movies/avengers-endgame-2019.webp",
     "description": "AMAZING. The culmination of the Thanos era"
+  },
+  {
+    "title": "Spider-Man: Far From Home",
+    "genre": "Action",
+    "rating": 5,
+    "cover_url": "images/movies/spider-man-far-from-home-2019.webp",
+    "description": "The same for the previous Spiderman movie. It shows the civilian side effects of these superhero stuff."
   }
 ]
