@@ -5,5 +5,12 @@
     "rating": 5,
     "cover_url": "images/Interstellar.webp",
     "description": "Amazing Movie"
+  },
+  {
+    "title": "Iron Man",
+    "genre": "Action",
+    "rating": 5,
+    "cover_url": "images/movies/iron-man-2008.webp",
+    "description": "This movie shaped me in becoming a person fascinated by technology"
   }
 ]
