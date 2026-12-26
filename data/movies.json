@@ -75,5 +75,12 @@
     "rating": 5,
     "cover_url": "images/movies/guardians-of-the-galaxy-2014.webp",
     "description": "I love the songs and it was funny"
+  },
+  {
+    "title": "Avengers: Age of Ultron",
+    "genre": "Sci-Fi",
+    "rating": 5,
+    "cover_url": "images/movies/avengers-age-of-ultron-2015.webp",
+    "description": "Jarvis for the win. Amazing movie"
   }
 ]
