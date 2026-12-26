@@ -112,7 +112,9 @@
                 <button class="filter-btn active" onclick="filterSelection('photography')">Photography</button>
                 <button class="filter-btn" onclick="filterSelection('chess')">Chess</button>
                 <button class="filter-btn" onclick="filterSelection('anime')">Anime & Manga</button>
-                <button class="filter-btn" onclick="filterSelection('movies')">Movies</button>
+                <!-- Movies tab hidden until data/movies.json has a few more entries.
+                     To show it again, uncomment this button and loadMovies() below. -->
+                <!-- <button class="filter-btn" onclick="filterSelection('movies')">Movies</button> -->
             </div>
 
             <div id="photography" class="gallery-grid photo-mode">
@@ -136,7 +138,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 Francis Lance Jumawan</p>
+            <p>&copy; 2026 Francis Lance Jumawan</p>
         </div>
     </footer>
 
@@ -160,7 +162,7 @@
             loadPhotography();
             loadChess(); 
             loadAnime(); 
-            loadMovies(); // Initialize Movies
+            // loadMovies(); // Movies tab is hidden for now (see the button above)
         });
 
         // --- 1. Load Photography ---
@@ -178,7 +180,7 @@
                         card.setAttribute('data-desc', photo.description);
 
                         card.innerHTML = `
-                            <div class="image-wrapper"><img src="${photo.url}" alt="${photo.title}"></div>
+                            <div class="image-wrapper"><img src="${photo.url}" alt="${photo.title}" loading="lazy" decoding="async"></div>
                             <div class="photo-info">
                                 <span class="photo-title">${photo.title}</span>
                                 <span class="photo-location"><i class="fas fa-map-marker-alt"></i> ${photo.location}</span>
@@ -207,7 +209,7 @@
                         article.setAttribute('data-date', post.date);
                         if(post.image_url) article.setAttribute('data-img', post.image_url);
 
-                        let imageHTML = post.image_url ? `<img src="${post.image_url}" class="blog-image" alt="${post.title}">` : '';
+                        let imageHTML = post.image_url ? `<img src="${post.image_url}" class="blog-image" alt="${post.title}" loading="lazy" decoding="async">` : '';
 
                         article.innerHTML = `
                             <div class="post-text-content">
@@ -252,7 +254,7 @@
 
                         card.innerHTML = `
                             <div class="poster-wrapper">
-                                <img src="${item.cover_url}" alt="${item.title}">
+                                <img src="${item.cover_url}" alt="${item.title}" loading="lazy" decoding="async">
                             </div>
                             <div class="anime-info">
                                 <div class="anime-title">${item.title}</div>
@@ -295,7 +297,7 @@
 
                         card.innerHTML = `
                             <div class="poster-wrapper">
-                                <img src="${item.cover_url}" alt="${item.title}">
+                                <img src="${item.cover_url}" alt="${item.title}" loading="lazy" decoding="async">
                             </div>
                             <div class="anime-info">
                                 <div class="anime-title">${item.title}</div>

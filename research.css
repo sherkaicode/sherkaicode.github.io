@@ -9,10 +9,24 @@
     flex: 2;
 }
 
+/* Not sticky: with three boxes the sidebar is taller than the screen,
+   so a sticky sidebar would hide its lower half while scrolling. */
 .research-sidebar {
     flex: 1;
-    position: sticky;
-    top: 100px;
+}
+
+/* CV download button under the intro */
+.cv-download {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.cv-download .btn {
+    margin: 0;
+}
+
+.cv-download i {
+    margin-right: 6px;
 }
 
 /* Research Cards */
@@ -64,6 +78,14 @@
 
 .research-card h3 a:hover {
     color: var(--text-accent);
+}
+
+.authors {
+    margin: -5px 0 15px 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text-light);
+    opacity: 0.85;
 }
 
 .tags {

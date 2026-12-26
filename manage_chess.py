@@ -114,9 +114,16 @@ class ChessBlogManager:
             try:
                 ext = os.path.splitext(self.selected_image_path)[1]
                 safe_title = "".join(c for c in title if c.isalnum() or c in (' ', '-')).strip()
-                new_filename = f"chess-{safe_title.replace(' ', '-').lower()}{ext}"
+                base = f"chess-{safe_title.replace(' ', '-').lower()}"
+                new_filename = f"{base}{ext}"
                 dest_path = os.path.join(IMAGE_DIR, new_filename)
-                
+                # Posts often share a title ("Queen Sac"); never overwrite an earlier post's image.
+                n = 2
+                while os.path.exists(dest_path):
+                    new_filename = f"{base}-{n}{ext}"
+                    dest_path = os.path.join(IMAGE_DIR, new_filename)
+                    n += 1
+
                 shutil.copy(self.selected_image_path, dest_path)
                 saved_image_url = f"images/{new_filename}"
             except Exception as e:

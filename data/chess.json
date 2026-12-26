@@ -3,203 +3,203 @@
         "id": 29,
         "title": "Knight Sac",
         "date": "August 07, 2026",
-        "content": "Location: Binuni Bacolod, Lanao del Norte\nTime: 10:55 AM\nWeather: Rainy\nMood: Good\nLog: Still waiting on some signs",
-        "image_url": "images/chess-knight-sac.png"
+        "content": "Location: Lanao del Norte\nWeather: Rainy\nMood: Good\nLog: Still waiting on some signs",
+        "image_url": "images/chess-knight-sac.webp"
     },
     {
         "id": 28,
         "title": "Queen Sac",
         "date": "August 05, 2026",
-        "content": "Time: 8:49 AM\nLocation: Binuni, Lanao del Norte\nWeather: Sunny \nLogs: Just finished ATLAS Open Data meeting last night, on to the next projects",
-        "image_url": "images/chess-queen-sack.png"
+        "content": "Location: Lanao del Norte\nWeather: Sunny \nLogs: Just finished ATLAS Open Data meeting last night, on to the next projects",
+        "image_url": "images/chess-queen-sack-28.webp"
     },
     {
         "id": 27,
         "title": "Rook Sac",
         "date": "August 05, 2026",
-        "content": "Time: 6:40 PM\nLocation: Binuni, Lanao del Norte\nWeather: A hot and humid\nLogs: My eyes hurts",
-        "image_url": "images/chess-rook-sack.png"
+        "content": "Location: Lanao del Norte\nWeather: A hot and humid\nLogs: My eyes hurts",
+        "image_url": "images/chess-rook-sack.webp"
     },
     {
         "id": 26,
         "title": "Queen Sac",
         "date": "July 14, 2026",
-        "content": "Time: 7:00 AM\nLocation: Krus na Ligas\nWeather: Rainy\nTemperature: a bit cold",
-        "image_url": "images/chess-queen-sack.png"
+        "content": "Location: Metro Manila\nWeather: Rainy\nTemperature: a bit cold",
+        "image_url": "images/chess-queen-sack-26.webp"
     },
     {
         "id": 25,
         "title": "Discovered Attack",
         "date": "July 09, 2026",
-        "content": "Date: July 09, 2026\nLocation: Krus na Ligas\nWeather: Cloudy (It rained yesterday)\nTime: 6:49 PM\nLog: Time to do research",
-        "image_url": "images/chess-discovered-attack.png"
+        "content": "Date: July 09, 2026\nLocation: Metro Manila\nWeather: Cloudy (It rained yesterday)\nLog: Time to do research",
+        "image_url": "images/chess-discovered-attack-25.webp"
     },
     {
         "id": 24,
         "title": "Knight Sacrifice",
         "date": "May 22, 2026",
         "content": "No thoughts :))",
-        "image_url": "images/chess-knight-sacrifice.png"
+        "image_url": "images/chess-knight-sacrifice.webp"
     },
     {
         "id": 23,
         "title": "Queen Sacrifice",
         "date": "May 22, 2026",
         "content": "No thoughts :))",
-        "image_url": "images/chess-queen-sacrifice.png"
+        "image_url": "images/chess-queen-sacrifice.webp"
     },
     {
         "id": 22,
         "title": "Sacrifice for the triple attack",
         "date": "April 24, 2026",
         "content": "Some sacrifices are needed to attack",
-        "image_url": "images/chess-sacrifice-for-the-triple-attack.png"
+        "image_url": "images/chess-sacrifice-for-the-triple-attack.webp"
     },
     {
         "id": 21,
         "title": "Trojan Horse",
         "date": "April 15, 2026",
         "content": "The knight sacrifice to open up the file and kill the King. I like the title",
-        "image_url": "images/chess-trojan-horse.png"
+        "image_url": "images/chess-trojan-horse.webp"
     },
     {
         "id": 20,
         "title": "Not that brilliant",
         "date": "April 15, 2026",
         "content": "It is brilliant on the engine because the player rating level is low (~900)",
-        "image_url": "images/chess-not-that-brilliant.png"
+        "image_url": "images/chess-not-that-brilliant.webp"
     },
     {
         "id": 19,
         "title": "The ROOKK",
         "date": "April 11, 2026",
         "content": "Sacrifice the rook for checkmate",
-        "image_url": "images/chess-the-rookk.png"
+        "image_url": "images/chess-the-rookk.webp"
     },
     {
         "id": 18,
         "title": "Bishop Sacrifice for mate",
         "date": "April 09, 2026",
         "content": "I lost, as you can see on the position, but I got a brilliant move.",
-        "image_url": "images/chess-bishop-sacrifice-for-mate.png"
+        "image_url": "images/chess-bishop-sacrifice-for-mate.webp"
     },
     {
         "id": 17,
         "title": "Made a new friend",
         "date": "April 01, 2026",
         "content": "My last resort since my Queen was trapped",
-        "image_url": "images/chess-made-a-new-friend.png"
+        "image_url": "images/chess-made-a-new-friend.webp"
     },
     {
         "id": 16,
         "title": "The Rookkk",
         "date": "March 27, 2026",
         "content": "Rook sacrifice :))",
-        "image_url": "images/chess-the-rookkk.png"
+        "image_url": "images/chess-the-rookkk.webp"
     },
     {
         "id": 15,
         "title": "Save the queen",
         "date": "March 25, 2026",
         "content": "I like this move since it is not that intuitive (I think)",
-        "image_url": "images/chess-save-the-queen.png"
+        "image_url": "images/chess-save-the-queen.webp"
     },
     {
         "id": 14,
         "title": "Queen Sac",
         "date": "March 24, 2026",
         "content": "2 brilliant moves in one day. Let's goo",
-        "image_url": "images/chess-queen-sack.png"
+        "image_url": "images/chess-queen-sack-14.webp"
     },
     {
         "id": 13,
         "title": "Brilliant move",
         "date": "March 24, 2026",
         "content": "I did one but I was busy discussing so I lost the game",
-        "image_url": "images/chess-brilliant-move.png"
+        "image_url": "images/chess-brilliant-move-13.webp"
     },
     {
         "id": 12,
         "title": "Simple Brilliant",
         "date": "March 22, 2026",
-        "content": "Though this was a basic tactical move but chess.com is labelling it as birlliant. Maybe I missed some concept since the engine thinks it is amazing",
-        "image_url": "images/chess-simple-brilliant.png"
+        "content": "Though this was a basic tactical move but chess.com is labelling it as brilliant. Maybe I missed some concept since the engine thinks it is amazing",
+        "image_url": "images/chess-simple-brilliant.webp"
     },
     {
         "id": 11,
         "title": "Brilliant move that I don't understand",
         "date": "March 21, 2026",
         "content": "I just played it to kick out the rook and do a back rank mate. I did not know that it has a much deeper positional advantage",
-        "image_url": "images/chess-brilliant-move-that-i-dont-understand.jpeg"
+        "image_url": "images/chess-brilliant-move-that-i-dont-understand.webp"
     },
     {
         "id": 10,
         "title": "Discovered Attack",
         "date": "March 20, 2026",
         "content": "The move before this is a blunder from the enemy. Glad I found the winning move",
-        "image_url": "images/chess-discovered-attack.png"
+        "image_url": "images/chess-discovered-attack-10.webp"
     },
     {
         "id": 9,
         "title": "Brilliant Sacrifice",
         "date": "March 19, 2026",
         "content": "Although I have 3 chances to play this move but I only found it after blundering twice",
-        "image_url": "images/chess-brilliant-sacrifice.png"
+        "image_url": "images/chess-brilliant-sacrifice.webp"
     },
     {
         "id": 8,
         "title": "smothered mate morning",
         "date": "March 16, 2026",
         "content": "Played a short game this morning and got the opportunity to play a smothered mate",
-        "image_url": "images/chess-smothered-mate-morning.png"
+        "image_url": "images/chess-smothered-mate-morning.webp"
     },
     {
         "id": 7,
         "title": "When opening just works",
         "date": "February 28, 2026",
         "content": "When my opening works, I love it",
-        "image_url": "images/chess-when-opening-just-works.png"
+        "image_url": "images/chess-when-opening-just-works.webp"
     },
     {
         "id": 6,
         "title": "Brilliant!",
         "date": "February 28, 2026",
         "content": "This tactic is quite common though",
-        "image_url": "images/chess-brilliant.png"
+        "image_url": "images/chess-brilliant.webp"
     },
     {
         "id": 5,
         "title": "Morning Chess Sacrifice",
         "date": "February 02, 2026",
         "content": "I think chess.com is spamming brilliant analysis at this point. That move is obvious since it is a discovered attack. But, maybe there is a much deeper theoretical analysis that I did not see.",
-        "image_url": "images/chess-morning-chess-sacrifice.png"
+        "image_url": "images/chess-morning-chess-sacrifice.webp"
     },
     {
         "id": 4,
         "title": "First time smothered mate!!",
         "date": "December 15, 2025",
         "content": "Smothered mate :))",
-        "image_url": "images/chess-first-time-smothered-mate.png"
+        "image_url": "images/chess-first-time-smothered-mate.webp"
     },
     {
         "id": 3,
         "title": "New Brilliant Move!",
         "date": "December 15, 2025",
         "content": "Wow",
-        "image_url": "images/chess-new-brilliant-move.png"
+        "image_url": "images/chess-new-brilliant-move.webp"
     },
     {
         "id": 2,
         "title": "Another Brilliant!",
         "date": "December 15, 2025",
         "content": "Another random brilliant move!",
-        "image_url": "images/chess-another-brilliant.png"
+        "image_url": "images/chess-another-brilliant.webp"
     },
     {
         "id": 1,
         "title": "Brilliant Move",
         "date": "December 15, 2025",
         "content": "Amazing Feeling",
-        "image_url": "images/chess-brilliant-move.jpeg"
+        "image_url": "images/chess-brilliant-move-1.webp"
     }
 ]
