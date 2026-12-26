@@ -117,5 +117,12 @@
     "rating": 5,
     "cover_url": "images/movies/spider-man-homecoming-2017.webp",
     "description": "It is really nice that this movie shows the effects of the alien invasion to the community"
+  },
+  {
+    "title": "Thor: Ragnarok",
+    "genre": "Superhero",
+    "rating": 4,
+    "cover_url": "images/movies/thor-ragnarok-2017.webp",
+    "description": "Hulk is so weak...."
   }
 ]
