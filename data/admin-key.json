@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "about": "Site Manager login. The GitHub token, encrypted with the owner's password (AES-256-GCM, PBKDF2-SHA256).",
+  "kdf": "PBKDF2-SHA256",
+  "iterations": 600000,
+  "salt": "vUuhYPF3GAtQuEJmQVqMuQ==",
+  "iv": "9Nh9/U4VMLX43lVG",
+  "ciphertext": "eudzZULA4kOrClEVtpbSp28sIBY7RoEkEdCOVmjOBdXSbpCC/DJYTqXAy5SDQBTqyspVRfJrPmXxkG7b/DaegLK1c/I9bZbfvaiLQikh/EUEpnRQYg/YLrwXvr0o0B1OWDuRnePn2BuojhlzEqvqLQnrrlw9cYFMTHcN74ag8w=="
+}
