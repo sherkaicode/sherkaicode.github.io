@@ -61,5 +61,12 @@
     "rating": 3,
     "cover_url": "images/movies/thor-the-dark-world-2013.webp",
     "description": "It was okay. I just don't understand why Earth is so special that the stone pick her and Asgard trusts the Collector for some reason."
+  },
+  {
+    "title": "Captain America: The Winter Soldier",
+    "genre": "Action",
+    "rating": 4,
+    "cover_url": "images/movies/captain-america-the-winter-soldier-2014.webp",
+    "description": "The action and fight scene was nice"
   }
 ]
