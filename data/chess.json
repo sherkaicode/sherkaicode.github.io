@@ -1,5 +1,18 @@
 [
     {
+        "id": 30,
+        "title": "Queen Sacrifice",
+        "date": "January 02, 2027",
+        "content": "Location: Clermont-Ferrand\nWeather: Cold and Rainy\nMood: Happy\nLog: The game was even and I wanted to sacrifice a piece for an amazing play but it was a blunder. I turned it around with this brilliant move :) \n\nFor today, I kind of hope I went hiking, as originally planned, since it was snowing up there right now. All is well in the end",
+        "image_url": "images/chess/2027-01-02-queen-sacrifice.webp",
+        "diary": {
+            "location": "Clermont-Ferrand",
+            "weather": "Cold and Rainy",
+            "mood": "Happy",
+            "log": "The game was even and I wanted to sacrifice a piece for an amazing play but it was a blunder. I turned it around with this brilliant move :) \n\nFor today, I kind of hope I went hiking, as originally planned, since it was snowing up there right now. All is well in the end"
+        }
+    },
+    {
         "id": 29,
         "title": "Knight Sac",
         "date": "August 07, 2026",
