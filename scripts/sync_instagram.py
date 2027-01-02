@@ -60,6 +60,10 @@ KEY_CONTEXT = b"wansweb-instagram-token-v1\0"
 USER_AGENT = "wansweb-instagram-sync/1.0"
 TOKEN_HELP = ("Generate a new token (admin.html -> Photography -> Connect Instagram) and "
               "replace the INSTAGRAM_TOKEN repository secret.")
+BLOCKED_HELP = ("Meta has blocked API access for the Meta app or its token, so the sync cannot read the posts "
+                "until that is cleared. Sign in at developers.facebook.com, open the app and deal with any alert or "
+                "Required actions item (for example Confirm account, a Data Use Checkup or a restriction notice). "
+                "Then generate a new token and replace the INSTAGRAM_TOKEN repository secret.")
 ACCESS_HELP = (f"In the Meta app, open API setup with Unified login, check that @{ACCOUNT} is added under "
                "Generate access tokens and that the configuration has the instagram_basic and "
                "business_management permissions, then generate a new token and replace the "
@@ -67,9 +71,13 @@ ACCESS_HELP = (f"In the Meta app, open API setup with Unified login, check that 
 
 
 class ApiError(Exception):
-    def __init__(self, message, code=None):
-        super().__init__(message)
+    def __init__(self, message, code=None, subcode=None):
+        # Meta's numeric codes go in the log: they are what its docs and forums go by.
+        codes = ", ".join(f"{k} {v}" for k, v in (("code", code), ("subcode", subcode)) if isinstance(v, int))
+        super().__init__(f"{message} [{codes}]" if codes else message)
         self.code = code
+        self.subcode = subcode
+        self.reason = message
 
 
 def in_actions():
@@ -94,6 +102,17 @@ def token_hint(token):
             "(or IG for older apps). Check that you copied the token itself, not the app ID or the app secret.")
 
 
+def help_for(e, token):
+    """What to do about a refused request, or "" when there is nothing to advise."""
+    if e.code == 190:
+        return TOKEN_HELP
+    if "api access blocked" in str(e.reason).lower():
+        return BLOCKED_HELP
+    if is_unified(token) and e.code:
+        return ACCESS_HELP
+    return ""
+
+
 def log_error(message):
     print(f"::error::{message}" if in_actions() else f"Error: {message}", file=sys.stderr, flush=True)
 
@@ -111,14 +130,15 @@ def get(url, *, raw=False):
         with urllib.request.urlopen(req, timeout=60) as res:
             body = res.read(MAX_DOWNLOAD + 1)
     except urllib.error.HTTPError as e:
-        message, code = f"HTTP {e.code}", None
+        message, code, subcode = f"HTTP {e.code}", None, None
         try:
             err = json.loads(e.read().decode("utf-8")).get("error", {})
             message = err.get("message") or message
             code = err.get("code")
+            subcode = err.get("error_subcode")
         except Exception:
             pass
-        raise ApiError(message, code) from None
+        raise ApiError(message, code, subcode) from None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         reason = getattr(e, "reason", e)
         raise ApiError(f"network error ({type(reason).__name__})") from None
@@ -380,7 +400,8 @@ def main():
         elif e.code is None:
             log_error(f"Could not reach Instagram: {e}")
         else:
-            log_error(f"Instagram refused the request ({e})." + (f" {ACCESS_HELP}" if is_unified(secret) else ""))
+            help_text = help_for(e, secret)
+            log_error(f"Instagram refused the request ({e})." + (f" {help_text}" if help_text else ""))
         return 1
     print(f"Connected to @{profile.get('username', '?')}.")
 
@@ -402,7 +423,7 @@ def main():
         media = fetch_all_media(token, profile["id"])
         photos, saved, skipped = build_gallery(media)
     except ApiError as e:
-        help_text = TOKEN_HELP if e.code == 190 else ACCESS_HELP if is_unified(token) and e.code else ""
+        help_text = help_for(e, token)
         log_error(f"Could not read the posts: {e}" + (f" {help_text}" if help_text else ""))
         return 1
     except (OSError, Image.DecompressionBombError) as e:
