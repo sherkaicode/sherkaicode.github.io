@@ -1,5 +1,18 @@
 [
     {
+        "id": 31,
+        "title": "THE ROOK",
+        "date": "January 02, 2027",
+        "content": "Location: France\nWeather: Foggy\nMood: Bad\nLog: Tricky game but it was fun. The person blundered and I took advantage of that",
+        "image_url": "images/chess/2027-01-02-the-rook.webp",
+        "diary": {
+            "location": "France",
+            "weather": "Foggy",
+            "mood": "Bad",
+            "log": "Tricky game but it was fun. The person blundered and I took advantage of that"
+        }
+    },
+    {
         "id": 30,
         "title": "Queen Sacrifice",
         "date": "January 02, 2027",
