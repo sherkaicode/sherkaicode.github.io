@@ -121,6 +121,10 @@
     transition: all 0.2s ease;
 }
 
+.read-more + .read-more {
+    margin-left: 20px;
+}
+
 .read-more:hover {
     color: var(--text-accent);
     padding-bottom: 5px;
